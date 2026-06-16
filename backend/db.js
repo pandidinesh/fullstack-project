@@ -1,19 +1,11 @@
-const mysql = require("mysql2");
+const { Pool } = require("pg");
 
-const db = mysql.createConnection({
-  host: "127.0.0.1",
-  port: 3306,
-  user: "root",
-  password: "Dinesh@123",
-  database: "fullstackdb",
+const pool = new Pool({
+  user: "postgres",
+  host: "localhost",
+  database: "edutrack",
+  password: "8675942310",
+  port: 5432,
 });
 
-db.connect((err) => {
-  if (err) {
-    console.log("Database Error:", err);
-  } else {
-    console.log("MySQL Connected");
-  }
-});
-
-module.exports = db;
+module.exports = pool;

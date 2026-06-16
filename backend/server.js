@@ -1,142 +1,115 @@
 const express = require("express");
 const cors = require("cors");
-const mysql = require("mysql2");
-const bcrypt = require("bcryptjs");
+const pool = require("./db");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-// MySQL Connection
-const db = mysql.createConnection({
-  host: "127.0.0.1",
-  user: "root",
-  password: "Dinesh@123",
-  database: "fullstackdb",
-});
-
-db.connect((err) => {
-  if (err) {
-    console.log("Database Error:", err);
-  } else {
-    console.log("MySQL Connected");
-  }
-});
-
-// Home Route
-app.get("/", (req, res) => {
-  res.send("Backend Running Successfully");
-});
-
-// Users Route
-app.get("/users", (req, res) => {
-  db.query("SELECT id, fullname, email FROM users", (err, result) => {
-    if (err) {
-      return res.json({
-        success: false,
-        message: "Database Error",
-      });
-    }
-
-    res.json(result);
-  });
-});
-
-// Signup
-app.post("/signup", async (req, res) => {
-  const { fullname, email, password } = req.body;
-
-  if (!fullname || !email || !password) {
-    return res.json({
-      success: false,
-      message: "All fields required",
+/* ================= HEALTH CHECK ================= */
+app.get("/", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT NOW()");
+    res.json({
+      message: "PostgreSQL Connected ✅",
+      time: result.rows[0],
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-
-  db.query(
-    "SELECT * FROM users WHERE email=?",
-    [email],
-    async (err, result) => {
-      if (result.length > 0) {
-        return res.json({
-          success: false,
-          message: "Email already exists",
-        });
-      }
-
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      db.query(
-        "INSERT INTO users(fullname,email,password) VALUES(?,?,?)",
-        [fullname, email, hashedPassword],
-        (err) => {
-          if (err) {
-            console.log(err);
-
-            return res.json({
-              success: false,
-              message: "Signup Failed",
-            });
-          }
-
-          res.json({
-            success: true,
-            message: "Signup Success",
-          });
-        }
-      );
-    }
-  );
 });
 
-// Login
-app.post("/login", (req, res) => {
-  const { email, password } = req.body;
+/* ================= SIGNUP ================= */
+app.post("/signup", async (req, res) => {
+  try {
+    const { fullname, email, password } = req.body;
 
-  db.query(
-    "SELECT * FROM users WHERE email=?",
-    [email],
-    async (err, result) => {
-      if (err) {
-        return res.json({
-          success: false,
-          message: "Database Error",
-        });
-      }
-
-      if (result.length === 0) {
-        return res.json({
-          success: false,
-          message: "User Not Found",
-        });
-      }
-
-      const user = result[0];
-
-      const match = await bcrypt.compare(
-        password,
-        user.password
-      );
-
-      if (match) {
-        res.json({
-          success: true,
-          message: "Login Success",
-        });
-      } else {
-        res.json({
-          success: false,
-          message: "Wrong Password",
-        });
-      }
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email & Password required ❌" });
     }
-  );
+
+    const userCheck = await pool.query(
+      "SELECT * FROM users WHERE email = $1",
+      [email]
+    );
+
+    if (userCheck.rows.length > 0) {
+      return res.status(400).json({ error: "User already exists ❌" });
+    }
+
+    const newUser = await pool.query(
+      "INSERT INTO users (fullname, email, password) VALUES ($1, $2, $3) RETURNING *",
+      [fullname || "", email, password]
+    );
+
+    res.json({
+      message: "Signup successful ✅",
+      user: newUser.rows[0],
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// Start Server
+/* ================= LOGIN ================= */
+app.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await pool.query(
+      "SELECT * FROM users WHERE email = $1 AND password = $2",
+      [email, password]
+    );
+
+    if (user.rows.length === 0) {
+      return res.status(400).json({ error: "Invalid email or password ❌" });
+    }
+
+    res.json({
+      message: "Login successful ✅",
+      user: user.rows[0],
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/* ================= USERS ================= */
+app.get("/users", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM users");
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/* ================= COURSES (IMPORTANT FIX ⭐) ================= */
+app.get("/courses", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM courses");
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/* ================= DASHBOARD ================= */
+app.get("/dashboard", async (req, res) => {
+  try {
+    const users = await pool.query("SELECT COUNT(*) FROM users");
+    const courses = await pool.query("SELECT COUNT(*) FROM courses");
+
+    res.json({
+      users: Number(users.rows[0].count),
+      courses: Number(courses.rows[0].count),
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.listen(5000, () => {
-  console.log("=================================");
-  console.log("Server running on port 5000");
-  console.log("=================================");
+  console.log("Server running on port 5000 🚀");
 });

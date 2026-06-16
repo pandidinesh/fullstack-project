@@ -1,114 +1,154 @@
 import React, { useState } from "react";
 
 export default function Signup({ goToLogin }) {
-  const [formData, setFormData] = useState({
-    fullname: "",
-    email: "",
-    password: "",
-  });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.fullname || !formData.email || !formData.password) {
-      alert("All fields are required");
+    setError("");
+    setSuccess("");
+
+    // ❌ EMPTY CHECK
+    if (!email || !password) {
+      setError("Email and Password required ❌");
       return;
     }
 
-    if (formData.password.length < 6) {
-      alert("Password must be at least 6 characters");
+    // ❌ EMAIL FORMAT CHECK
+    if (!email.includes("@")) {
+      setError("Enter valid email ❌");
+      return;
+    }
+
+    // ❌ PASSWORD RULE
+    const passwordRegex =
+      /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/;
+
+    if (!passwordRegex.test(password)) {
+      setError("Password must be 8+ chars with number & symbol ❌");
       return;
     }
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/signup",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
-        }
-      );
+      setLoading(true);
 
-      const data = await response.json();
+      const res = await fetch("http://localhost:5000/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password: password,
+        }),
+      });
 
-      alert(data.message);
+      const data = await res.json();
 
-      if (data.success) {
-        setFormData({
-          fullname: "",
-          email: "",
-          password: "",
-        });
+      if (!res.ok) {
+        setError(data.error || "Signup failed ❌");
+        setLoading(false);
+        return;
       }
-    } catch (error) {
-      console.log(error);
-      alert("Server Error");
+
+      setSuccess("Account Created Successfully ✅");
+
+      setTimeout(() => {
+        goToLogin();
+      }, 800);
+    } catch (err) {
+      console.log(err);
+      setError("Server not reachable ❌");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black">
-      <div className="bg-[#121212] p-8 rounded-3xl w-full max-w-md">
-        <h1 className="text-4xl text-white font-bold text-center mb-6">
-          Sign Up
-        </h1>
+    <div className="min-h-screen bg-gradient-to-b from-[#e0f0ff] to-[#f4f9ff] flex items-center justify-center px-4">
 
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            name="fullname"
-            placeholder="Full Name"
-            value={formData.fullname}
-            onChange={handleChange}
-            className="w-full p-3 mb-4 rounded-xl bg-[#222] text-white"
-          />
+      <div className="w-full max-w-[420px] bg-white rounded-2xl border border-gray-200 shadow-[0_4px_20px_rgba(0,0,0,0.05)] p-8">
 
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={formData.email}
-            onChange={handleChange}
-            className="w-full p-3 mb-4 rounded-xl bg-[#222] text-white"
-          />
+        {/* TITLE */}
+        <h2 className="text-2xl font-semibold text-gray-900 text-center">
+          Create Account
+        </h2>
+        <p className="text-sm text-gray-500 text-center mb-6">
+          Join EduTrack learning platform
+        </p>
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={formData.password}
-            onChange={handleChange}
-            className="w-full p-3 mb-4 rounded-xl bg-[#222] text-white"
-          />
+        <form onSubmit={handleSubmit} className="space-y-5">
 
+          {/* EMAIL */}
+          <div>
+            <label className="text-xs font-bold uppercase text-gray-500">
+              Email Address
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="student@university.edu"
+              className="w-full mt-1 px-4 py-3 bg-[#f8fafc] border border-gray-300 rounded-lg text-sm focus:border-blue-500 outline-none"
+            />
+          </div>
+
+          {/* PASSWORD */}
+          <div>
+            <label className="text-xs font-bold uppercase text-gray-500">
+              Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min 8 chars + number + symbol"
+              className="w-full mt-1 px-4 py-3 bg-[#f8fafc] border border-gray-300 rounded-lg text-sm focus:border-blue-500 outline-none"
+            />
+          </div>
+
+          {/* ERROR */}
+          {error && (
+            <p className="text-red-600 text-sm font-semibold">{error}</p>
+          )}
+
+          {/* SUCCESS */}
+          {success && (
+            <p className="text-green-600 text-sm font-semibold">
+              {success}
+            </p>
+          )}
+
+          {/* BUTTON */}
           <button
             type="submit"
-            className="w-full bg-green-500 text-black font-bold py-3 rounded-full"
+            disabled={loading}
+            className="w-full py-3 bg-[#0061a6] hover:bg-[#00528c] text-white font-semibold rounded-lg transition"
           >
-            Create Account
+            {loading ? "Creating..." : "Create Account"}
           </button>
 
-          <p className="text-center text-gray-400 mt-5">
-            Already have an account?
-            <button
-              type="button"
-              onClick={goToLogin}
-              className="text-green-500 ml-2"
-            >
-              Login
-            </button>
-          </p>
         </form>
+
+        <hr className="my-5 border-gray-200" />
+
+        {/* LOGIN LINK */}
+        <p className="text-center text-sm text-gray-600">
+          Already have an account?{" "}
+          <button
+            onClick={goToLogin}
+            className="text-blue-600 font-semibold hover:underline"
+          >
+            Login
+          </button>
+        </p>
+
       </div>
     </div>
   );
