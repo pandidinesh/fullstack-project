@@ -10,65 +10,76 @@ import CreateCourseForm from "./CreateCourseForm";
 import Settings from "./Settings";
 
 function App() {
-const [page, setPage] = useState("login");
+  const [page, setPage] = useState("login");
+  const [user, setUser] = useState(null);
+  const [role, setRole] = useState(null);
 
-const [courses, setCourses] = useState([
-{
-title: "Full Stack Web Development",
-author: "Dr. Sarah",
-price: "$99",
-time: "24h 30m",
-category: "TECH",
-color: "bg-blue-500",
-},
-]);
+  const [courses, setCourses] = useState([
+    {
+      title: "Full Stack Web Development",
+      author: "Dr. Sarah",
+      price: "$99",
+      time: "24h 30m",
+      category: "TECH",
+      color: "bg-blue-500",
+    },
+  ]);
 
-const navigate = (pageName) => {
-setPage(pageName);
-};
+  const navigate = (pageName) => {
+    setPage(pageName);
+  };
 
-const addCourse = (course) => {
-setCourses((prev) => [...prev, course]);
-navigate("courses");
-};
+  const addCourse = (course) => {
+    setCourses((prev) => [...prev, course]);
+    navigate("courses");
+  };
 
-return (
-<>
-{/* LOGIN */}
-{page === "login" && (
-<Login
-goToSignup={() => navigate("signup")}
-onLoginSuccess={() => navigate("dashboard")}
+  const handleLoginSuccess = (userData, userRole) => {
+    setUser(userData);
+    setRole(userRole);
+    navigate("dashboard");
+  };
+
+  return (
+    <>
+      {/* LOGIN */}
+      {page === "login" && (
+        <Login
+          onLoginSuccess={handleLoginSuccess}
+        />
+      )}
+
+      {/* SIGNUP */}
+      {page === "signup" && (
+        <Signup
+          goToLogin={() => navigate("login")}
+        />
+      )}
+
+      {/* DASHBOARD */}
+      {page === "dashboard" && (
+      <Dashboard
+  role={role}
+  goToCourses={() => navigate("courses")}
+  goToMyLearning={() => navigate("mylearning")}
+  goToProfile={() => navigate("profile")}
+  goToSetting={() => navigate("settings")}
 />
-)}
+      )}
 
-```
-  {/* SIGNUP */}
-  {page === "signup" && (
-    <Signup
-      goToLogin={() => navigate("login")}
-    />
-  )}
-
-  {/* DASHBOARD */}
-  {page === "dashboard" && (
-    <Dashboard
-      onLogout={() => navigate("login")}
-      goToCourses={() => navigate("courses")}
-      goToMyLearning={() => navigate("mylearning")}
-      goToProfile={() => navigate("profile")}
-      goToSetting={() => navigate("settings")}
-    />
-  )}
-
-  {/* COURSES */}
-  {page === "courses" && (
-    <Courses
-      courses={courses}
-      goToCreateCourse={() => navigate("create")}
-      changeView={navigate}
-    />
-  )}
+      {/* COURSES */}
+      {page === "courses" && (
+        <Courses
+          role={role}
+          courses={courses}
+          goToCreateCourse={() => navigate("create")}
+          goToDashboard={() => navigate("dashboard")}
+          goToCourses={() => navigate("courses")}
+          goToMyLearning={() => navigate("mylearning")}
+          goToProfile={() => navigate("profile")}
+          goToSetting={() => navigate("settings")}
+        />
+      )}
 
   {/* CREATE COURSE */}
   {page === "create" && (
@@ -91,13 +102,12 @@ onLoginSuccess={() => navigate("dashboard")}
 
   {/* PROFILE */}
   {page === "profile" && (
-    <Course3
-      courses={courses}
-      goToDashboard={() => navigate("dashboard")}
-      goToCourses={() => navigate("courses")}
-      goToMyLearning={() => navigate("mylearning")}
-      goToSetting={() => navigate("settings")}
-    />
+   <Course3
+  courses={courses}
+  goToDashboard={() => navigate("dashboard")}
+  goToCourses={() => navigate("courses")}
+  goToMyLearning={() => navigate("mylearning")}
+/>
   )}
 
   {/* SETTINGS */}

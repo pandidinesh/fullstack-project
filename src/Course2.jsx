@@ -19,7 +19,7 @@ export default function CourseDetail({
           </div>
 
           <nav className="flex flex-col gap-1 flex-1">
-            <button onClick={goToDashboard}>🏠 Home</button>
+          
 
 <nav className="flex flex-col gap-2 flex-1">
 

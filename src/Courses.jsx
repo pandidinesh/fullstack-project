@@ -76,12 +76,10 @@ export default function Courses({
           <h1 className="text-2xl font-bold">Explore Courses</h1>
 
           <button
-            onClick={goToCreateCourse}
-            className="bg-blue-600 text-white px-5 py-3 rounded-xl flex items-center gap-2"
-          >
-            <Plus className="w-5 h-5" />
-            Add Course
-          </button>
+  onClick={goToCreateCourse}
+>
+  Add Course
+</button>
         </div>
 
         {/* SEARCH */}

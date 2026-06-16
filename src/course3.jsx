@@ -12,8 +12,13 @@ import {
   Star,
   Briefcase
 } from "lucide-react";
-
-export default function Profile({ courses = [], goToDashboard, goToCourses, goToMyLearning }) {
+export default function Profile({
+  courses = [],
+  goToDashboard,
+  goToCourses,
+  goToMyLearning,
+  goToSetting
+}){
 
   const [editMode, setEditMode] = useState(false);
 
@@ -51,10 +56,10 @@ export default function Profile({ courses = [], goToDashboard, goToCourses, goTo
         {/* MENU */}
         <nav className="flex flex-col gap-1 flex-1">
 
-          <button
-            onClick={goToDashboard}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50"
-          >
+         <button
+  onClick={goToSetting}
+  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50"
+>
             <Home className="w-4 h-4" /> Home
           </button>
 

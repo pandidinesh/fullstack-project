@@ -1,11 +1,28 @@
 import React, { useState } from "react";
 
 export default function Login({ goToSignup, onLoginSuccess }) {
+  const [role, setRole] = useState("student");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const handleRoleChange = (selectedRole) => {
+    setRole(selectedRole);
+
+    if (selectedRole === "teacher") {
+      setEmail("teacher@edutrack.com");
+      setPassword("teacher123");
+    } else {
+      setEmail("");
+      setPassword("");
+    }
+
+    setError("");
+    setSuccess("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -13,12 +30,31 @@ export default function Login({ goToSignup, onLoginSuccess }) {
     setError("");
     setSuccess("");
 
-    // EMPTY CHECK (same UI logic)
     if (!email || !password) {
       setError("Email and Password required ❌");
       return;
     }
 
+    // Teacher Fixed Login
+    if (role === "teacher") {
+      if (
+        email === "teacher@edutrack.com" &&
+        password === "teacher123"
+      ) {
+        setSuccess("Teacher Login Successful ✅");
+
+        setTimeout(() => {
+          onLoginSuccess();
+        }, 700);
+
+        return;
+      }
+
+      setError("Invalid Teacher Credentials ❌");
+      return;
+    }
+
+    // Student Login
     try {
       const res = await fetch("http://localhost:5000/login", {
         method: "POST",
@@ -27,7 +63,7 @@ export default function Login({ goToSignup, onLoginSuccess }) {
         },
         body: JSON.stringify({
           email: email.trim(),
-          password: password,
+          password,
         }),
       });
 
@@ -40,12 +76,9 @@ export default function Login({ goToSignup, onLoginSuccess }) {
 
       setSuccess("Login Successful ✅");
 
-      console.log("User Data:", data.user);
-
       setTimeout(() => {
         onLoginSuccess();
       }, 700);
-
     } catch (err) {
       console.log(err);
       setError("Server not reachable ❌");
@@ -55,91 +88,120 @@ export default function Login({ goToSignup, onLoginSuccess }) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#e0f0ff] to-[#f4f9ff] flex flex-col justify-between font-sans">
 
-      {/* CENTER */}
       <div className="flex-1 flex items-center justify-center px-4">
 
         <div className="w-full max-w-[420px] bg-white rounded-2xl border border-gray-200 shadow-[0_4px_20px_rgba(0,0,0,0.05)] p-8">
 
-          {/* TITLE */}
+          {/* STUDENT / TEACHER */}
+          <div className="flex mb-5 bg-gray-100 p-1 rounded-lg">
+
+            <button
+              onClick={() => handleRoleChange("student")}
+              className={`flex-1 py-2 rounded-lg font-semibold ${
+                role === "student"
+                  ? "bg-blue-600 text-white"
+                  : "text-gray-600"
+              }`}
+            >
+              Student
+            </button>
+
+            <button
+              onClick={() => handleRoleChange("teacher")}
+              className={`flex-1 py-2 rounded-lg font-semibold ${
+                role === "teacher"
+                  ? "bg-purple-600 text-white"
+                  : "text-gray-600"
+              }`}
+            >
+              Teacher
+            </button>
+
+          </div>
+
           <h2 className="text-2xl font-semibold text-gray-900 text-center">
             Welcome Back
           </h2>
 
           <p className="text-sm text-gray-500 text-center mb-6">
-            Log in to access your courses
+            {role === "teacher"
+              ? "Teacher Login"
+              : "Student Login"}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
 
-            {/* EMAIL */}
             <div>
               <label className="text-xs font-bold uppercase text-gray-500">
                 Email Address
               </label>
+
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="student@university.edu"
-                className="w-full mt-1 px-4 py-3 bg-[#f8fafc] border border-gray-300 rounded-lg text-sm focus:border-blue-500 outline-none"
+                className="w-full mt-1 px-4 py-3 bg-[#f8fafc] border border-gray-300 rounded-lg text-sm"
               />
             </div>
 
-            {/* PASSWORD */}
             <div>
               <label className="text-xs font-bold uppercase text-gray-500">
                 Password
               </label>
+
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full mt-1 px-4 py-3 bg-[#f8fafc] border border-gray-300 rounded-lg text-sm focus:border-blue-500 outline-none"
+                className="w-full mt-1 px-4 py-3 bg-[#f8fafc] border border-gray-300 rounded-lg text-sm"
               />
             </div>
 
-            {/* ERROR */}
             {error && (
               <p className="text-red-600 text-sm font-semibold">
                 {error}
               </p>
             )}
 
-            {/* SUCCESS */}
             {success && (
               <p className="text-green-600 text-sm font-semibold">
                 {success}
               </p>
             )}
 
-            {/* BUTTON */}
             <button
               type="submit"
-              className="w-full py-3 bg-[#0061a6] hover:bg-[#00528c] text-white font-semibold rounded-lg transition"
+              className={`w-full py-3 text-white font-semibold rounded-lg ${
+                role === "teacher"
+                  ? "bg-purple-600"
+                  : "bg-[#0061a6]"
+              }`}
             >
               Sign In
             </button>
 
           </form>
 
-          <hr className="my-5 border-gray-200" />
+          {/* STUDENT ONLY SIGNUP */}
+          {role === "student" && (
+            <>
+              <hr className="my-5 border-gray-200" />
 
-          {/* SIGNUP */}
-          <p className="text-center text-sm text-gray-600">
-            Don't have an account?{" "}
-            <button
-              onClick={goToSignup}
-              className="text-blue-600 font-semibold hover:underline"
-            >
-              Sign Up
-            </button>
-          </p>
+              <p className="text-center text-sm text-gray-600">
+                Don't have an account?{" "}
+                <button
+                  onClick={goToSignup}
+                  className="text-blue-600 font-semibold hover:underline"
+                >
+                  Sign Up
+                </button>
+              </p>
+            </>
+          )}
 
         </div>
       </div>
 
-      {/* FOOTER */}
       <footer className="text-center text-xs text-gray-500 py-4">
         © 2026 EduTrack
       </footer>
